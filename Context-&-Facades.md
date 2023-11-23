@@ -36,7 +36,7 @@ You can see the facade concept mentioned in the first example above.
 
 
 # Facade
-**Facade** –– service that can encapsulate database manipulations within a separate class for the statements to be well-structured.
+**Facade** –– structure that can encapsulate database manipulations within a separate class for the statements to be well-structured.
 
 Facades can be built with the dependency injection technique. Each facade type is assigned to a certain context type. Its objects, in turn, are created from *context* and they have scoped lifetime within their context instance. 
 
@@ -74,5 +74,8 @@ select
 from numbers({0})";
 }
 ```
+
+# Configuring services
+
 
  
