@@ -78,6 +78,7 @@ from numbers({0})";
 ```
 
 # Configuring services
+
 Register the Context and add facades corresponding to this Context :
 ```cs
 services.AddClickHouseContext<ExampleContext, ExampleContextFactory>(
