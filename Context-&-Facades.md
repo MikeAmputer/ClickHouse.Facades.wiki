@@ -37,7 +37,7 @@ You can see the Facade concept mentioned in the first example above.
 
 
 # Facade
-**Facade** –– structure that helps to manage and interact with database effectively by encapsulating its manipulations and provide a simplified interface  for smooth storage, retrieval, and operation on data within the context of a database management system. 
+**Facade** –– structure that helps you to manage and interact with a database effectively by encapsulating its manipulations and provide a simplified interface  for smooth storage, retrieval, and operation on data within the context of a database management system. 
 
 Facade, in its essence, is analogous to Entity Framework DBSet. However, unlike DBSet which is typically designed to work with just one table, Facade does not predetermine its scope –– it can correspond to a table, whole database, or feature. Also, LINQ to SQL is allowed when using DBSet, whereas Facade only supports raw SQL statements. Additionaly, Facade, in contrast to EF DBSet, can be resolved via dependency injection.  
 
@@ -87,5 +87,62 @@ services.AddClickHouseContext<ExampleContext, ExampleContextFactory>(
 		.AddFacade<OrdersFacade>());
 ```
 
+# Configuring a context factory
 
- 
+When implementing a factory, it should be inherited from the `ClickHouseContextFactory` generic class specifying the context type as a generic parameter. Also, the factory should implement the `SetupContextOptions` method.
+
+You can find an example in the [**Context**](#context) section. In this part, `SetupContextOptions` will be described. Below, all the possible options are presented.
+
+
+```cs
+protected override void SetupContextOptions(
+	ClickHouseContextOptionsBuilder<TContext> optionsBuilder) 
+{
+	optionsBuilder
+		.WithConnectionString(_connectionString)
+		.WithHttpClientFactory(_httpClientFactory, _httpClientName)
+		.WithHttpClient(_httpClient)
+		.AllowDatabaseChanges()
+		.ForceSessions();
+}
+```
+
+<br>
+
+| **Method**            | **Parameters**                                                       | **Description**                                                                                                                                                                                          |
+| :-------------------- | :------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| WithConnectionString  | `string` connectionString                                            | Sets the connection string built according to the [documentation](https://github.com/DarkWanderer/ClickHouse.Client/wiki/Connection-string) for establishing connection to the ClickHouse server.        |
+| WithHttpClientFactory | `IHttpClientFactory`  httpClientFactory <br> `string` httpClientName | Sets `IHttpClientFactory` for `ClickHouseContext`. Named `HttpClient` with the name passed to this method will be used to establish HTTP connection to the ClickHouse server.                            |
+| WithHttpClient        | `HttpClient` httpClient                                              | Sets `HttpClient` for establishing HTTP connection to the ClickHouse server.                                                                                                                             |
+| AllowDatabaseChanges  | -                                                                    | Allows calling of the `ChangeDatabase` method in `ClickHouseContext`. Othwerwise, the `ChangeDatabase` method will throw an exception.                                                                   |
+| ForceSessions         | -                                                                    | Extends connection string with `UseSession=true` and `SessionId=`{random GUID}. Read more about sessions [here](https://github.com/DarkWanderer/ClickHouse.Client/wiki/Connection-string#note-sessions). |
+
+
+<br>
+
+> **Note**: It is higly recommended to use *named HTTP clients*. If you call either `WithHttpClient` or `WithHttpClientFactory`, make sure not to use the other one. Otherwise, an exception will be thrown. 
+
+2-step example of named `HttpClient` usage:
+
+**Step 1**. Registering named `HttpClient` as a DI service.
+```cs
+services.AddHttpClient();
+
+services.AddHttpClient("MyHttpClientName")
+	.ConfigureHttpClient((serviceProvider, httpClient) =>
+	{
+	httpClient.Timeout = TimeSpan.FromSeconds(60);
+	})
+	.SetHandlerLifetime(Timeout.InfiniteTimeSpan)
+	.ConfigurePrimaryHttpMessageHandler(serviceProvider => new HttpClientHandler
+	{
+	AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
+	MaxConnectionsPerServer = 8,
+	});
+```
+
+**Step 2**. Resolving `IHttpClientFactory` in the `ClickHouseContextFactory` constructor and calling `WithHttpClientFactory`. 
+```cs
+optionsBuilder
+	.WithHttpClientFactory(_httpClientFactory, "MyHttpClientName")
+```
