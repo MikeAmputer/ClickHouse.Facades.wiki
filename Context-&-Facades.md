@@ -126,8 +126,6 @@ protected override void SetupContextOptions(
 
 **Step 1**. Registering named `HttpClient` as a DI service.
 ```cs
-services.AddHttpClient();
-
 services.AddHttpClient("MyHttpClientName")
 	.ConfigureHttpClient((serviceProvider, httpClient) =>
 	{
