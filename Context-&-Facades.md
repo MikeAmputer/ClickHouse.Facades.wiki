@@ -129,13 +129,13 @@ protected override void SetupContextOptions(
 services.AddHttpClient("MyHttpClientName")
 	.ConfigureHttpClient((serviceProvider, httpClient) =>
 	{
-	httpClient.Timeout = TimeSpan.FromSeconds(60);
+		httpClient.Timeout = TimeSpan.FromSeconds(60);
 	})
 	.SetHandlerLifetime(Timeout.InfiniteTimeSpan)
 	.ConfigurePrimaryHttpMessageHandler(serviceProvider => new HttpClientHandler
 	{
-	AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
-	MaxConnectionsPerServer = 8,
+		AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
+		MaxConnectionsPerServer = 8,
 	});
 ```
 
