@@ -10,6 +10,8 @@ public class ExampleContext : ClickHouseContext<ExampleContext>
 }
 ```
 
+Use `GetFacadeAbstraction<TAbstraction>()` if you registered your facade with an abstraction (see [configure services section](#configuring-services)).
+
 It is **ContextFactory** that creates contexts. See its example below: 
 ```cs
 public class ExampleContextFactory : ClickHouseContextFactory<ExampleContext>
@@ -84,8 +86,11 @@ Register a context and add facades corresponding to this context :
 ```cs
 services.AddClickHouseContext<ExampleContext, ExampleContextFactory>(
 	builder => builder
-		.AddFacade<OrdersFacade>());
+		.AddFacade<OrdersFacade>()
+		.AddFacade<IUsersFacade, UsersFacade>);
 ```
+
+It is possible to register facades with an abstraction in order to mock them in tests (see [testing package](https://github.com/MikeAmputer/ClickHouse.Facades/tree/master/src/ClickHouse.Facades.Testing)).
 
 # Configuring a context factory
 
