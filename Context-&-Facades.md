@@ -10,32 +10,11 @@ public class ExampleContext : ClickHouseContext<ExampleContext>
 }
 ```
 
-Use `GetFacadeAbstraction<TAbstraction>()` if you registered your facade with an abstraction (see [configure services section](#configuring-services)).
+Use `GetFacadeAbstraction<TAbstraction>()` if you registered your facade with an abstraction. See [configuring services section](#configuring-services).
 
-It is **ContextFactory** that creates contexts. See its example below: 
-```cs
-public class ExampleContextFactory : ClickHouseContextFactory<ExampleContext>
-{
-	private readonly string _connectionString;
+It is **ContextFactory** that creates contexts. See [configuring context factory section](#configuring-a-context-factory).
 
-	public ExampleContextFactory(IOptions<ClickHouseConfig> config)
-	{
-		ArgumentNullException.ThrowIfNull(config);
-
-		_connectionString = config.Value.ConnectionString;
-	}
-
-	protected override void SetupContextOptions(ClickHouseContextOptionsBuilder<ExampleContext> optionsBuilder)
-	{
-		optionsBuilder
-			.WithConnectionString(_connectionString);
-	}
-}
-```
-
-You can see the Facade concept mentioned in the first example above.
-
-
+There is the Facade concept mentioned in the example above. See [facade section](#facade).
 
 
 # Facade
@@ -58,8 +37,6 @@ public class OrdersFacade : ClickHouseFacade<ExampleContext>
 
 	public OrdersFacade(IOptions<OrdersGeneratingConfig> config)
 	{
-		ArgumentNullException.ThrowIfNull(config);
-
 		_rowsPerRequest = config.Value.RowsPerRequest;
 	}
 
@@ -96,16 +73,29 @@ It is possible to register facades with abstractions in order to mock them in te
 
 When implementing a factory, it should be inherited from the `ClickHouseContextFactory` generic class specifying the context type as a generic parameter. Also, the factory should implement the `SetupContextOptions` method.
 
-You can find an example in the [**Context**](#context) section.
+```cs
+public class ExampleContextFactory : ClickHouseContextFactory<ExampleContext>
+{
+	private readonly string _connectionString;
+
+	public ExampleContextFactory(IOptions<ClickHouseConfig> config)
+	{
+		_connectionString = config.Value.ConnectionString;
+	}
+
+	protected override void SetupContextOptions(ClickHouseContextOptionsBuilder<ExampleContext> optionsBuilder)
+	{
+		optionsBuilder.WithConnectionString(_connectionString);
+	}
+}
+```
 
 ## SetupContextOptions
 
 In this part, `SetupContextOptions` will be described. Below, all the possible options are presented.
 
-
 ```cs
-protected override void SetupContextOptions(
-	ClickHouseContextOptionsBuilder<TContext> optionsBuilder) 
+protected override void SetupContextOptions(ClickHouseContextOptionsBuilder<TContext> optionsBuilder) 
 {
 	optionsBuilder
 		.WithConnectionString(_connectionString)
@@ -137,10 +127,10 @@ protected override void SetupContextOptions(
 
 <br>
 
-**TransactionBrokerOptionsBuilder methods:**
+**TransactionBrokerOptionsBuilder public methods:**
 <br>
 
-| **Method**            | **Description**                                                                                                                                                                                          |
+| **Method**                | **Description**                                                                                                                                                                                          |
 | :------------------------ | :------------------------------------------------------------------------------------------ |
 | AllowMultipleTransactions | Allows to begin sequential transactions within single context (session).                    |
 | AutoBegin                 | Automatically begin transaction on context creation.                                        |
