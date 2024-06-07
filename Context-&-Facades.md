@@ -91,7 +91,11 @@ services.AddClickHouseContext<ExampleContext, ExampleContextFactory>(
 
 When implementing a factory, it should be inherited from the `ClickHouseContextFactory` generic class specifying the context type as a generic parameter. Also, the factory should implement the `SetupContextOptions` method.
 
-You can find an example in the [**Context**](#context) section. In this part, `SetupContextOptions` will be described. Below, all the possible options are presented.
+You can find an example in the [**Context**](#context) section.
+
+## SetupContextOptions
+
+In this part, `SetupContextOptions` will be described. Below, all the possible options are presented.
 
 
 ```cs
@@ -103,7 +107,13 @@ protected override void SetupContextOptions(
 		.WithHttpClientFactory(_httpClientFactory, _httpClientName)
 		.WithHttpClient(_httpClient)
 		.AllowDatabaseChanges()
-		.ForceSessions();
+		.ForceSessions()
+		.WithCommandExecutionStrategy(CommandExecutionStrategy.Cancelable)
+		.SetupTransactions(options => options
+			.AllowMultipleTransactions()
+			.AutoBegin()
+			.AutoRollback()
+			.AutoCommit());
 }
 ```
 
@@ -116,11 +126,28 @@ protected override void SetupContextOptions(
 | WithHttpClient        | `HttpClient` httpClient                                              | Sets `HttpClient` for establishing HTTP connection to the ClickHouse server.                                                                                                                             |
 | AllowDatabaseChanges  | -                                                                    | Allows calling of the `ChangeDatabase` method in `ClickHouseContext`. Othwerwise, the `ChangeDatabase` method will throw an exception.                                                                   |
 | ForceSessions         | -                                                                    | Extends connection string with `UseSession=true` and `SessionId=`{random GUID}. Read more about sessions [here](https://github.com/DarkWanderer/ClickHouse.Client/wiki/Connection-string#note-sessions). |
+| WithCommandExecutionStrategy | `CommandExecutionStrategy.Default` or `CommandExecutionStrategy.Cancelable` | Cancelable strategy executes kill query on cancellation request. |
+| SetupTransactions| `Action<TransactionBrokerOptionsBuilder>` | Setup transactional context behaviour. See available options below. **Transactions are possible only within a session and require a keeper.** |
 
 
 <br>
 
-> **Note**: It is higly recommended to use *named HTTP clients*. If you call either `WithHttpClient` or `WithHttpClientFactory`, make sure not to use the other one. Otherwise, an exception will be thrown. 
+**TransactionBrokerOptionsBuilder methods:**
+<br>
+
+| **Method**            | **Description**                                                                                                                                                                                          |
+| :------------------------ | :------------------------------------------------------------------------------------------ |
+| AllowMultipleTransactions | Allows to begin sequential transactions within single context (session).                    |
+| AutoBegin                 | Automatically begin transaction on context creation.                                        |
+| AutoRollback              | Automatically rollback active transaction on context disposal. Conflicts with `AutoCommit`. |
+| AutoCommit                | Automatically commit active transaction on context disposal. Conflicts with `AutoRollback`. |
+
+
+<br>
+
+## HTTP clients
+
+It is higly recommended to use *named HTTP clients*. If you call either `WithHttpClient` or `WithHttpClientFactory`, make sure not to use the other one. Otherwise, an exception will be thrown. 
 
 2-step example of named `HttpClient` usage:
 
