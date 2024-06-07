@@ -17,11 +17,28 @@ It is **ContextFactory** that creates contexts. See [configuring context factory
 There is the Facade concept mentioned in the example above. See [facade section](#facade).
 
 ## Session parameters
-You can call `SetSessionParameterAsync(string parameterName, object value)` method to set a session parameter. It will execute the following statement:
+
+You can call `SetSessionParameterAsync(string parameterName, object value)` context method to set a session parameter. It will execute the following statement:
 ```SQL
-set {parameterName} = '{value}'
+SET {parameterName} = '{value}'
 ```
 It is only available if sessions are used (`ForceSessions` context option).
+
+## Transactions
+
+**Transactions can only be executed within a session and require a keeper.** Several context methods are available to manage transactions:
+
+- `BeginTransactionAsync()`: Initiates a transaction.
+- `CommitTransactionAsync()`: Commits the current transaction.
+- `RollbackTransactionAsync()`: Rolls back the current transaction.
+
+If an inappropriate command for the current transaction state is called, an `InvalidOperationException` will be thrown without executing any operation on the ClickHouse side.
+
+It is possible to enable automatic transaction management using [context options](#setupcontextoptions).
+
+For an example project using transactional context, refer to the [provided link](https://github.com/MikeAmputer/ClickHouse.Facades/blob/master/examples/Example.Keeper/Program.cs).
+
+To learn more about ClickHouse transactions, visit the [official documentation](https://clickhouse.com/docs/en/guides/developer/transactional#transactions-commit-and-rollback).
 
 # Facade
 **Facade** –– structure that helps you to manage and interact with a database effectively by encapsulating its manipulations and provide a simplified interface  for smooth storage, retrieval, and operation on data within the context of a database management system. 
