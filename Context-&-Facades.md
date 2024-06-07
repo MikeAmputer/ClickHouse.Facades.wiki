@@ -90,7 +90,7 @@ services.AddClickHouseContext<ExampleContext, ExampleContextFactory>(
 		.AddFacade<IUsersFacade, UsersFacade>);
 ```
 
-It is possible to register facades with an abstraction in order to mock them in tests (see [testing package](https://github.com/MikeAmputer/ClickHouse.Facades/tree/master/src/ClickHouse.Facades.Testing)).
+It is possible to register facades with abstractions in order to mock them in tests (see [testing package](https://github.com/MikeAmputer/ClickHouse.Facades/tree/master/src/ClickHouse.Facades.Testing)).
 
 # Configuring a context factory
 
