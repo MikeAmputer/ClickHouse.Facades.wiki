@@ -16,6 +16,12 @@ It is **ContextFactory** that creates contexts. See [configuring context factory
 
 There is the Facade concept mentioned in the example above. See [facade section](#facade).
 
+## Session parameters
+You can call `SetSessionParameterAsync(string parameterName, object value)` method to set a session parameter. It will execute the following statement:
+```SQL
+set {parameterName} = '{value}'
+```
+It is only available if sessions are used (`ForceSessions` context option).
 
 # Facade
 **Facade** –– structure that helps you to manage and interact with a database effectively by encapsulating its manipulations and provide a simplified interface  for smooth storage, retrieval, and operation on data within the context of a database management system. 
