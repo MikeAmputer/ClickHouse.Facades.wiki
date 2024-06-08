@@ -55,9 +55,9 @@ To change the database on which queries are executed, use the `ChangeDatabase(st
 
 Facade, in its essence, is analogous to Entity Framework DBSet. However, unlike DBSet which is typically designed to work with just one table, Facade does not predetermine its scope –– it can correspond to a table, whole database, or feature. Also, LINQ to SQL is allowed when using DBSet, whereas Facade only supports raw SQL statements. Additionaly, Facade, in contrast to EF DBSet, can be resolved via dependency injection.  
 
-Each Facade type is assigned to a certain context type. Its objects, in turn, are created from context, and they have scoped lifetime within their context instance. 
+Each Facade type is inherited from `ClickHouseFacade<TContext>` and assigned to a certain context type. Its objects, in turn, are created from context, and they have scoped lifetime within their context instance. 
 
-To create a Facade, call `GetFacade` or `GetFacadeAbstraction` methods of `ClickHouseContext`.
+To create a Facade instance, call `GetFacade` or `GetFacadeAbstraction` methods of `ClickHouseContext`.
 
 You can create as many facades as you wish within one context.
 
