@@ -40,6 +40,16 @@ For an example project using transactional context, refer to the [provided link]
 
 To learn more about ClickHouse transactions, visit the [official documentation](https://clickhouse.com/docs/en/guides/developer/transactional#transactions-commit-and-rollback).
 
+## Database
+
+Context provides several properties for retrieving connection information:
+
+- `Database`: The name of the current database.
+- `ServerVersion`: The version of the database server.
+- `ServerTimezone`: The timezone setting of the database server.
+
+To change the database on which queries are executed, use the `ChangeDatabase(string databaseName)` context method. If the `AllowDatabaseChanges` context option is not enabled through the context factory, calling this method will throw an exception.
+
 # Facade
 **Facade** –– structure that helps you to manage and interact with a database effectively by encapsulating its manipulations and provide a simplified interface  for smooth storage, retrieval, and operation on data within the context of a database management system. 
 
