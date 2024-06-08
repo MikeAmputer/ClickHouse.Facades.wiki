@@ -57,7 +57,7 @@ Facade, in its essence, is analogous to Entity Framework DBSet. However, unlike 
 
 Each Facade type is assigned to a certain context type. Its objects, in turn, are created from context, and they have scoped lifetime within their context instance. 
 
-To create a Facade, call `GetFacade` method of `ClickHouseContext`.
+To create a Facade, call `GetFacade` or `GetFacadeAbstraction` methods of `ClickHouseContext`.
 
 You can create as many facades as you wish within one context.
 
