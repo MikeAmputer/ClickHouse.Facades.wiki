@@ -90,6 +90,80 @@ from numbers({0})";
 }
 ```
 
+## Methods
+
+The `ClickHouseFacade` class provides a set of protected methods for executing database operations:
+
+### CreateCommand
+- **Returns:** `ClickHouseCommand`
+- **Description:** Creates a new `DbCommand`.
+
+### ExecuteScalarAsync
+- **Returns:** `Task<object>`
+- **Description:** Executes a query that returns a single scalar value asynchronously.
+- **Overloads:** Can take query parameters object as a method parameter.
+- **Versions:** Has generic version `ExecuteScalarAsync<T>` with the result cast to the specified type.
+
+### ExecuteNonQueryAsync
+- **Returns:** `Task<int>`
+- **Description:** Executes a statement that does not return any data asynchronously.
+- **Overloads:** Can take query parameters object as a method parameter.
+
+### ExecuteReaderAsync
+- **Returns:** `Task<DbDataReader>`
+- **Description:** Executes a query and returns a data reader asynchronously.
+- **Overloads:** Can take query parameters object as a method parameter.
+
+### ExecuteQueryAsync
+- **Returns:** `IAsyncEnumerable<T>`
+- **Takes:** `Func<DbDataReader, T>`
+- **Description:** Executes a query, reads the corresponding data reader and provides an `IAsyncEnumerable` collection composed by row selector asynchronously.
+- **Overloads:** Can take query parameters object as a method parameter.
+
+### ExecuteDataTable
+- **Returns:** `DataTable`
+- **Description:** Executes a query and returns the result as a `DataTable`.
+- **Overloads:** Can take query parameters object as a method parameter.
+
+### BulkInsertAsync
+- **Returns:** `Task<long>`
+- **Description:** Performs a bulk insert operation asynchronously.
+- **Overloads:** Data feed options: `IEnumerable<object[]>`, `IDataReader`, `DataTable`
+
+Explore details on bulk insertion using ClickHouse.Client in its [wiki](https://github.com/DarkWanderer/ClickHouse.Client/wiki/Bulk-insertion).
+
+## Parametrized queries
+
+Some methods allow you to pass SQL parameters. To utilize this feature, insert placeholders into your query text following [ClickHouse formatting guidelines](https://clickhouse.com/docs/en/interfaces/cli#cli-queries-with-parameters) and provide the parameters as an anonymous type to the corresponding facade method:
+
+```c#
+public class OrdersFacade : ClickHouseFacade<ExampleContext>
+{
+	public async Task InsertOrder(
+		int userId,
+		int orderId,
+		decimal price,
+		CancellationToken cancellationToken = default)
+	{
+		await ExecuteNonQueryAsync(
+			InsertOrderSql,
+			new {userId, orderId, price},
+			cancellationToken);
+	}
+
+	private const string InsertOrderSql = @"
+insert into example_orders
+
+select
+	{userId:UInt32} as user_id,
+	{orderId:UInt64} as order_id,
+	{price:Decimal64(6)} as price
+";
+}
+```
+
+More information in ClickHouse.Client [wiki](https://github.com/DarkWanderer/ClickHouse.Client/wiki/SQL-Parameters).
+
 # Context factory
 
 Context factories are registered in DI with an abstraction `IClickHouseContextFactory<TContext>`.
