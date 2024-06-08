@@ -90,6 +90,50 @@ from numbers({0})";
 }
 ```
 
+# Context factory
+
+Context factories are registered in DI with an abstraction `IClickHouseContextFactory<TContext>`.
+
+It defines following methods:
+
+- `CreateContextAsync()`: Asynchronously creates and returns a new context instance.
+- `CreateRetryableExecutor()`: Creates a retryable executor that supports configurable retry policies for executing database operations.
+
+Here are a few examples demonstrating how to use these methods:
+
+## Create context
+
+```c#
+var contextFactory = serviceProvider.GetRequiredService<IClickHouseContextFactory<ExampleContext>>();
+
+await using var context = await contextFactory.CreateContextAsync();
+
+var facade = context.GetFacade<ExampleFacade>();
+
+await facade.InsertValue(42);
+var values = await facade.GetValues();
+```
+
+## Retryable executor
+
+```c#
+var contextFactory = serviceProvider.GetRequiredService<IClickHouseContextFactory<ExampleContext>>();
+
+var values = await contextFactory.CreateRetryableExecutor()
+	.UpdateRetryPolicy(policy => policy.ExceptionHandler = ex => Console.WriteLine(ex.Message))
+	.ExecuteAsync(
+		async context =>
+		{
+			var facade = context.GetFacade<ExampleFacade>();
+			await facade.InsertValue(42);
+
+			return await facade.GetValues();
+		});
+```
+You can use `UpdateRetryPolicy` or `SetRetryPolicy` to configure the retry policy for the retryable executor. This can be done once before calling `ExecuteAsync`. If no custom policy is set, the default retry policy configured in the context factory will be used. For more details, see the [context factory configuration](#retry-policy).
+
+> ⚠️**IMPORTANT**: The retryable executor automatically creates and disposes contexts. If you use transactions, it is recommended to enable the `AutoRollback` option or ensure that you call `CommitTransactionAsync()` or `RollbackTransactionAsync()` before the context is disposed, even in case of an exception. This helps prevent potential issues with uncommitted transactions.
+
 # Configuring services
 
 Register a context and add facades corresponding to this context :
