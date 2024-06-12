@@ -338,3 +338,21 @@ protected override ClickHouseRetryPolicy DefaultRetryPolicy => new()
 - `ExceptionHandler`: An action that processes handled exceptions that trigger a retry attempt. Designed mostly for logging.
 
 > **Note:** If the retry process is terminated by exceeding the retry attempts limit or by encountering a non-transient exception, the exception will be rethrown.
+
+# Extensions
+
+## TryGetErrorCode
+This is a `ClickHouseServerException` to distinguish ClickHouse server error code based on exception message. It uses `^Code:\s(\d+).` regex and returns `-1` when search fails.
+
+You can find all possible error codes in [ClickHouse repository](https://github.com/ClickHouse/ClickHouse/blob/master/src/Common/ErrorCodes.cpp).
+
+This method was initially designed for retry policies:
+```c#
+private readonly HashSet<int> _transientErrorCodes =
+	[159, 173, 201, 202, 203, 204, 209, 210, 216, 236, 290, 364, 425, 473];
+
+protected override ClickHouseRetryPolicy DefaultRetryPolicy => new()
+{
+	TransientExceptionPredicate = ex => _transientErrorCodes.Contains(ex.TryGetErrorCode())
+};
+```
