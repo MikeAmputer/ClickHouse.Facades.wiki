@@ -342,7 +342,7 @@ protected override ClickHouseRetryPolicy DefaultRetryPolicy => new()
 # Extensions
 
 ## TryGetErrorCode
-This is a `ClickHouseServerException` to distinguish ClickHouse server error code based on exception message. It uses `^Code:\s(\d+).` regex and returns `-1` when search fails.
+This is a `ClickHouseServerException` extension method to distinguish ClickHouse server error code based on exception message. It uses `^Code:\s(\d+).` regex and returns `-1` when search fails.
 
 You can find all possible error codes in [ClickHouse repository](https://github.com/ClickHouse/ClickHouse/blob/master/src/Common/ErrorCodes.cpp).
 
