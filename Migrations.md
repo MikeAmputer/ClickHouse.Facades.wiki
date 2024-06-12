@@ -70,6 +70,30 @@ services.AddClickHouseContextMigrations<FirstContext, FirstContextMigrationsLoca
 services.AddClickHouseContextMigrations<SecondContext, SecondContextMigrationsLocator>;
 ```
 
+# Usage
+
+There are two nearly identical ways to apply or rollback migrations:
+
+**1.** `IClickHouseMigrator` (or `IClickHouseMigrator<TContext>` for context-specific migrations) service with two primary methods:
+- **`ApplyMigrationsAsync`:** Searches for available migrations using the migrations locator, checks the current database state, and applies any missing migrations (ascending by index) to bring the database up to date.
+- **`RollbackAsync`:** Rolls back all migrations applied after the specified target migration index, reversing the changes in the opposite order of application until the target migration becomes the last applied migration.
+
+```c#
+var migrator = serviceProvider.GetRequiredService<IClickHouseMigrator>();
+
+await migrator.ApplyMigrationsAsync();
+
+await migrator.RollbackAsync(targetMigrationIndex);
+```
+
+**2.** `IServiceProvider` extensions provide similar methods to `IClickHouseMigrator` and include: `ClickHouseMigrateAsync` and `ClickHouseRollbackAsync` with generic versions for context-specific migrations.
+
+```c#
+await serviceProvider.ClickHouseMigrateAsync();
+
+await serviceProvider.ClickHouseRollbackAsync(targetMigrationIndex);
+```
+
 # Schema observability
 
 ## SchemaSpy
