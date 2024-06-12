@@ -356,3 +356,7 @@ protected override ClickHouseRetryPolicy DefaultRetryPolicy => new()
 	TransientExceptionPredicate = ex => _transientErrorCodes.Contains(ex.TryGetErrorCode())
 };
 ```
+
+# Testing
+
+There is a testing project available as a NuGet package. For further details, please refer to its [README](https://github.com/MikeAmputer/ClickHouse.Facades/tree/master/src/ClickHouse.Facades.Testing).
