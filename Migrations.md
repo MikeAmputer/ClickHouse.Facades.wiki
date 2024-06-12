@@ -24,6 +24,9 @@ order by value
 }
 ```
 
+## Template
+There is a class template available for creating migrations. Check its [README](https://github.com/MikeAmputer/ClickHouse.Facades/tree/master/src/ClickHouse.Facades.Templates) for more details.
+
 # Migrations locator
 
 Migrations locator is a type that implements `IClickHouseMigrationsLocator`. The primary method it exposes is:
