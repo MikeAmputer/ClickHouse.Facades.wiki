@@ -1,3 +1,29 @@
+# Migration type
+To add a migration, create a class that inherits from `ClickHouseMigration` and annotate it with the corresponding attribute. The attribute specifies the migration's index and name. The index is used to order migrations, and both the index and name are used to uniquely identify the migration.
+
+```c#
+[ClickHouseMigration(20241206172050, "AddExampleTable")]
+public class AddExampleTable_ExampleMigration : ClickHouseMigration
+{
+	protected override void Up(ClickHouseMigrationBuilder migrationBuilder)
+	{
+		migrationBuilder.AddRawSqlStatement(@"
+create table if not exists example_table
+(
+	value		Int32
+)
+engine = MergeTree
+order by value
+");
+	}
+
+	protected override void Down(ClickHouseMigrationBuilder migrationBuilder)
+	{
+		migrationBuilder.AddRawSqlStatement("drop table if exists example_table");
+	}
+}
+```
+
 # Migrations locator
 
 Migrations locator is a type that implements `IClickHouseMigrationsLocator`. The primary method it exposes is:
