@@ -1,4 +1,4 @@
-# Migration type
+# Migration class
 To add a migration, create a class that inherits from `ClickHouseMigration` and annotate it with the corresponding attribute. The attribute specifies the migration's index and name. The index is used to order migrations, and both the index and name are used to identify the migration while retrieving current database state.
 
 ```c#
