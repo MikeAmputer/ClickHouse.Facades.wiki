@@ -53,6 +53,23 @@ Migration instructions is a type that implements `IClickHouseMigrationInstructio
 - **`DatabaseName`:** Provides the name of the database used for the migrations table. If the database does not exist, it will be created with the `Atomic` engine. This property fetches the value of the 'database' parameter from the connection string provided by `GetConnectionString()` by default. Use this property if the table containing the applied migrations should not be stored in the same database (database is used since there is no schema concept in ClickHouse and there is no overhead on creating databases, so it might be considered as a namespace).
 - **`RollbackOnMigrationFail`:** Indicates whether migrations should be rolled back if a failure occurs during their execution. Since ClickHouse does not support DDL transactions, enabling this feature will trigger the `Down()` method for a failed migration. It is recommended to enable this feature only for idempotent migrations to ensure safe rollback operations. Default Value: `false`.
 
+# Configuring services
+
+To add simple migrations, use the pre-built `IServiceCollection` extension method `AddClickHouseMigrations<TInstructions, TLocator>`. Here, `TInstructions` should implement `IClickHouseMigrationInstructions` and `TLocator` should implement `IClickHouseMigrationsLocator`.
+
+```c#
+services.AddClickHouseMigrations<ClickHouseMigrationInstructions, ClickHouseMigrationsLocator>();
+```
+
+For context-specific migrations, first, set up the instructions by calling `AddClickHouseMigrations<TInstructions>`. Then, use `AddClickHouseContextMigrations<TContext, TLocator>` for each context, where `TLocator` implements `IClickHouseMigrationsLocator<TContext>`.
+
+```c#
+services.AddClickHouseMigrations<ClickHouseMigrationInstructions>();
+
+services.AddClickHouseContextMigrations<FirstContext, FirstContextMigrationsLocator>;
+services.AddClickHouseContextMigrations<SecondContext, SecondContextMigrationsLocator>;
+```
+
 # Schema observability
 
 ## SchemaSpy
