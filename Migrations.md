@@ -1,6 +1,8 @@
 # Migration class
 To add a migration, create a class that inherits from `ClickHouseMigration` and annotate it with the corresponding attribute. The attribute specifies the migration's index and name. The index is used to order migrations, and both the index and name are used to identify the migration while retrieving current database state.
 
+> **Note:** The ClickHouse driver does not support multiple statements in a single query. Therefore, all migration statements must be separated using the `AddRawSqlStatement` method. Partial migrations can be fixed with the `RollbackOnMigrationFail` setting (see [Migration Instructions](#migration-instructions)). The entire migration is executed within a session, thus temporary tables are available.
+
 ```c#
 [ClickHouseMigration(20241206172050, "AddExampleTable")]
 public class AddExampleTable_ExampleMigration : ClickHouseMigration
