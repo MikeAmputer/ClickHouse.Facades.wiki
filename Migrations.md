@@ -17,11 +17,22 @@ create table if not exists example_table
 engine = MergeTree
 order by value
 ");
+
+		migrationBuilder.AddRawSqlStatement(@"
+create table if not exists another_table
+(
+	another_value		Int64
+)
+engine = MergeTree
+order by another_value
+");
 	}
 
 	protected override void Down(ClickHouseMigrationBuilder migrationBuilder)
 	{
 		migrationBuilder.AddRawSqlStatement("drop table if exists example_table");
+
+		migrationBuilder.AddRawSqlStatement("drop table if exists another_table");
 	}
 }
 ```
