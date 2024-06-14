@@ -210,15 +210,18 @@ You can use `UpdateRetryPolicy` or `SetRetryPolicy` to configure the retry polic
 
 # Configuring services
 
-Register a context and add facades corresponding to this context :
+Register a context and add facades corresponding to this context:
 ```cs
 services.AddClickHouseContext<ExampleContext, ExampleContextFactory>(
 	builder => builder
 		.AddFacade<OrdersFacade>()
-		.AddFacade<IUsersFacade, UsersFacade>);
+		.AddFacade<IUsersFacade, UsersFacade>(),
+	factoryLifetime: ServiceLifetime.Transient);
 ```
 
 It is possible to register facades with abstractions in order to mock them in tests (see [testing package](https://github.com/MikeAmputer/ClickHouse.Facades/tree/master/src/ClickHouse.Facades.Testing)).
+
+The context factory's lifetime can be specified with the optional `factoryLifetime` parameter, which defaults to `ServiceLifetime.Singleton`.
 
 # Configuring a context factory
 
