@@ -216,12 +216,15 @@ services.AddClickHouseContext<ExampleContext, ExampleContextFactory>(
 	builder => builder
 		.AddFacade<OrdersFacade>()
 		.AddFacade<IUsersFacade, UsersFacade>(),
-	factoryLifetime: ServiceLifetime.Transient);
+	factoryLifetime: ServiceLifetime.Transient,
+	exposeFactoryType: true);
 ```
 
 It is possible to register facades with abstractions in order to mock them in tests (see [testing package](https://github.com/MikeAmputer/ClickHouse.Facades/tree/master/src/ClickHouse.Facades.Testing)).
 
-The context factory's lifetime can be specified with the optional `factoryLifetime` parameter, which defaults to `ServiceLifetime.Singleton`.
+**`factoryLifetime`:** Optional parameter that specifies the lifetime of the context factory. **Default:** `ServiceLifetime.Singleton`.
+
+**`exposeFactoryType`:** Optional parameter that, when set to `true`, registers the context factory not only by its interface (`IClickHouseContextFactory<TContext>`) but also by its concrete type (`TContextFactory`). **Default:** `false`.
 
 # Configuring a context factory
 
