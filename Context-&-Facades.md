@@ -359,7 +359,8 @@ private readonly HashSet<int> _transientErrorCodes =
 
 protected override ClickHouseRetryPolicy DefaultRetryPolicy => new()
 {
-	TransientExceptionPredicate = ex => _transientErrorCodes.Contains(ex.TryGetErrorCode())
+	TransientExceptionPredicate = ex => ex is ClickHouseServerException chEx
+		&& _transientErrorCodes.Contains(chEx.TryGetErrorCode())
 };
 ```
 
