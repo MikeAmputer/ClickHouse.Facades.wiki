@@ -334,7 +334,7 @@ protected override ClickHouseRetryPolicy DefaultRetryPolicy => new()
 	RetryCount = 3,
 	RetryDelayProvider = retryAttempt => TimeSpan.FromSeconds(1 << retryAttempt),
 	TransientExceptionPredicate = ex => ex.Message.Contains("transient"),
-	ExceptionHandler = ex =>  _logger.LogError(ex, "Retry ClickHouse context execution.")
+	ExceptionHandler = ex => _logger.LogWarning(ex, "Retry ClickHouse context execution.")
 };
 ```
 
