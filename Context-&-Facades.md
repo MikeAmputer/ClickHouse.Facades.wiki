@@ -261,6 +261,7 @@ protected override void SetupContextOptions(ClickHouseContextOptionsBuilder<TCon
 		.AllowDatabaseChanges()
 		.ForceSessions()
 		.WithCommandExecutionStrategy(CommandExecutionStrategy.Cancelable)
+		.SendParametersInBody()
 		.SetupTransactions(options => options
 			.AllowMultipleTransactions()
 			.AutoBegin()
@@ -278,6 +279,7 @@ protected override void SetupContextOptions(ClickHouseContextOptionsBuilder<TCon
 | WithHttpClient        | `HttpClient` httpClient                                              | Sets `HttpClient` for establishing HTTP connection to the ClickHouse server.                                                                                                                             |
 | AllowDatabaseChanges  | -                                                                    | Allows calling of the `ChangeDatabase` method in `ClickHouseContext`. Othwerwise, the `ChangeDatabase` method will throw an exception.                                                                   |
 | ForceSessions         | -                                                                    | Extends connection string with `UseSession=true` and `SessionId=`{random GUID}. Read more about sessions [here](https://github.com/DarkWanderer/ClickHouse.Client/wiki/Connection-string#note-sessions). |
+| SendParametersInBody  | -                                                                    | Sets SQL query parameters to be included in the POST request body, changing content type to `multipart/form-data`.
 | WithCommandExecutionStrategy | `CommandExecutionStrategy.Default` or `CommandExecutionStrategy.Cancelable` | Cancelable strategy executes kill query on cancellation request. |
 | SetupTransactions| `Action<TransactionBrokerOptionsBuilder>` | Setup transactional context behaviour. See available options below. **Transactions are possible only within a session and require a keeper.** |
 
