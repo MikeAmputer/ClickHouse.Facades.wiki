@@ -139,30 +139,41 @@ Some methods allow you to pass SQL parameters. To utilize this feature, insert p
 ```c#
 public class OrdersFacade : ClickHouseFacade<ExampleContext>
 {
-	public async Task InsertOrder(
+	public Task InsertOrder(
 		int userId,
 		int orderId,
 		decimal price,
 		CancellationToken cancellationToken = default)
 	{
-		await ExecuteNonQueryAsync(
-			InsertOrderSql,
-			new {userId, orderId, price},
+		return ExecuteNonQueryAsync(
+			"insert into example_orders format Values ({userId:UInt32}, {orderId:UInt64}, {price:Decimal64(6)})",
+			new { userId, orderId, price },
 			cancellationToken);
 	}
-
-	private const string InsertOrderSql = @"
-insert into example_orders
-
-select
-	{userId:UInt32} as user_id,
-	{orderId:UInt64} as order_id,
-	{price:Decimal64(6)} as price
-";
 }
 ```
 
-Non-anonymous types are also supported - public properties (with its unchanged names) will be used.
+Non-anonymous types are also supported - public properties (with its unchanged names) will be used:
+
+```c#
+public class OrdersFacade : ClickHouseFacade<ExampleContext>
+{
+	public Task InsertOrder(Order order, CancellationToken cancellationToken = default)
+	{
+		return ExecuteNonQueryAsync(
+			"insert into example_orders format Values ({UserId:UInt32}, {OrderId:UInt64}, {Price:Decimal64(6)})",
+			order,
+			cancellationToken);
+	}
+}
+
+public class Order
+{
+	public uint UserId { get; set; }
+	public ulong OrderId { get; set; }
+	public decimal Price { get; set; }
+}
+```
 
 More information in ClickHouse.Client [wiki](https://github.com/DarkWanderer/ClickHouse.Client/wiki/SQL-Parameters).
 
