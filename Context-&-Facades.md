@@ -162,6 +162,8 @@ select
 }
 ```
 
+Non-anonymous types are also supported - public properties (with its unchanged names) will be used.
+
 More information in ClickHouse.Client [wiki](https://github.com/DarkWanderer/ClickHouse.Client/wiki/SQL-Parameters).
 
 # Context factory
