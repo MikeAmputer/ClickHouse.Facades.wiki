@@ -274,6 +274,7 @@ protected override void SetupContextOptions(ClickHouseContextOptionsBuilder<TCon
 		.AllowDatabaseChanges()
 		.ForceSessions()
 		.WithCommandExecutionStrategy(CommandExecutionStrategy.Cancelable)
+		.WithCommandExecutionListener(_commandExecutionListener)
 		.SendParametersInBody()
 		.SetupTransactions(options => options
 			.AllowMultipleTransactions()
@@ -294,6 +295,7 @@ protected override void SetupContextOptions(ClickHouseContextOptionsBuilder<TCon
 | ForceSessions         | -                                                                    | Extends connection string with `UseSession=true` and `SessionId=`{random GUID}. Read more about sessions [here](https://github.com/DarkWanderer/ClickHouse.Client/wiki/Connection-string#note-sessions). |
 | SendParametersInBody  | -                                                                    | Sets SQL query parameters to be included in the POST request body, changing content type to `multipart/form-data`.
 | WithCommandExecutionStrategy | `CommandExecutionStrategy.Default` or `CommandExecutionStrategy.Cancelable` | Cancelable strategy executes kill query on cancellation request. |
+| WithCommandExecutionListener | `IClickHouseCommandExecutionListener` | Sets the listener to process `ClickHouseCommand` after it is executed via `ExecuteNonQuery`, `ExecuteScalar`, or `ExecuteNonQuery`. Useful for `QueryStats` logging (implementation example [here](https://github.com/MikeAmputer/ClickHouse.Facades/blob/master/examples/Example.Simple/Logging/QueryLogger.cs)). |
 | SetupTransactions| `Action<TransactionBrokerOptionsBuilder>` | Setup transactional context behaviour. See available options below. **Transactions are possible only within a session and require a keeper.** |
 
 
