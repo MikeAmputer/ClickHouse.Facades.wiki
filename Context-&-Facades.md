@@ -219,7 +219,8 @@ var values = await contextFactory.CreateRetryableExecutor()
 ```
 You can use `UpdateRetryPolicy` or `SetRetryPolicy` to configure the retry policy for the retryable executor. This can be done once before calling `ExecuteAsync`. If no custom policy is set, the default retry policy configured in the context factory will be used. For more details, see the [context factory configuration](#retry-policy).
 
-> ⚠️**IMPORTANT**: The retryable executor automatically creates and disposes contexts. If you use transactions, it is recommended to enable the `AutoRollback` option or ensure that you call `CommitTransactionAsync()` or `RollbackTransactionAsync()` before the context is disposed, even in case of an exception. This helps prevent potential issues with uncommitted transactions.
+> [!WARNING]
+> The retryable executor automatically creates and disposes contexts. If you use transactions, it is recommended to enable the `AutoRollback` option or ensure that you call `CommitTransactionAsync()` or `RollbackTransactionAsync()` before the context is disposed, even in case of an exception. This helps prevent potential issues with uncommitted transactions.
 
 # Configuring services
 
