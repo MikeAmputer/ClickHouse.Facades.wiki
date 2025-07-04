@@ -147,5 +147,6 @@ docker-compose examples:
 [Multiple databases example](https://gist.github.com/MikeAmputer/5674e12c3e10103afdfee79974d06429) (ClickHouse + Postgres + SchemaSpy + Nginx)
 
 ## clickhouse-flow
+Containerized web service for visualizing ClickHouse data flows in development environments.
 
 [Repository link](https://github.com/MikeAmputer/clickhouse-flow)
