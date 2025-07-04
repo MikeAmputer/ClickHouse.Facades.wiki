@@ -38,6 +38,25 @@ order by another_value
 }
 ```
 
+## Conditional migrations
+Sometimes migrations should only apply to specific ClickHouse server versions — especially when working with features that are introduced or deprecated over time.
+The `ClickHouseMigrationBuilder` supports conditional execution based on the current server version:
+
+```c#
+migrationBuilder.WhenVersion(v => v >= "23.3" && v < "25.0", mb =>
+{
+	mb.AddRawSqlStatement("create table if not exists legacy_feature (...) engine = ...");
+});
+```
+
+Only the **major and minor** parts of the ClickHouse version are considered (e.g., `23.3.1` is treated as `23.3`).
+
+In addition to `WhenVersion`, the builder also provides convenience methods:
+
+* `SinceVersion(supportedSince, action)` – applies the migration starting from the specified version (inclusive)
+* `ForVersionRange(supportedSince, deprecatedIn, action)` – applies the migration for versions in the specified range
+(`supportedSince` is inclusive, `deprecatedIn` is exclusive)
+
 ## Template
 There is a class template available for creating migrations. Check its [README](https://github.com/MikeAmputer/ClickHouse.Facades/tree/master/src/ClickHouse.Facades.Templates) for more details.
 
