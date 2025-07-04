@@ -57,6 +57,10 @@ In addition to `WhenVersion`, the builder also provides convenience methods:
 * `ForVersionRange(supportedSince, deprecatedIn, action)` – applies the migration for versions in the specified range
 (`supportedSince` is inclusive, `deprecatedIn` is exclusive)
 
+> [!NOTE]
+> Even if no statements are executed due to version conditions, the migration is still considered applied and will be recorded in the `db_migrations_history` table.
+> This ensures deterministic tracking and prevents re-evaluation in future runs.
+
 ## Template
 There is a class template available for creating migrations. Check its [README](https://github.com/MikeAmputer/ClickHouse.Facades/tree/master/src/ClickHouse.Facades.Templates) for more details.
 
