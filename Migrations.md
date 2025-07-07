@@ -78,7 +78,7 @@ migrationBuilder.AddSqlFileStatements("Scripts/create_tables.sql", new MyCustomS
 
 All parsed statements from the file will be treated the same as those added manually with `AddRawSqlStatement`, and are executed in the order they appear in the file.
 
-If you'd like to apply migrations without writing a C# class for each `.sql` file, consider using the [ClickHouseDirectoryMigrationsLocator](https://github.com/MikeAmputer/ClickHouse.Facades/wiki/Migrations#clickhousedirectorymigrationslocator).
+If you'd like to apply migrations without writing a C# class for each `.sql` file, consider using the [ClickHouseDirectoryMigrationsLocator](https://github.com/MikeAmputer/ClickHouse.Facades/wiki/Migrations#directory-migrations-locator).
 
 ## Template
 There is a class template available for creating migrations. Check its [README](https://github.com/MikeAmputer/ClickHouse.Facades/tree/master/src/ClickHouse.Facades.Templates) for more details.
@@ -98,8 +98,8 @@ To utilize context-specific migrations, implement the `IClickHouseMigrationsLoca
 ## Prebuilt abstract locators
 Several abstract or utility classes are provided to simplify locator implementation in common scenarios:
 
-### ClickHouseAssemblyMigrationsLocator
-Locates migrations by scanning a given .NET assembly for non-abstract classes that inherit from `ClickHouseMigration`. Use this when your migrations are implemented as C# classes inside an assembly.
+### Assembly migrations locator
+`ClickHouseAssemblyMigrationsLocator` locates migrations by scanning a given .NET assembly for non-abstract classes that inherit from `ClickHouseMigration`. Use this when your migrations are implemented as C# classes inside an assembly.
 
 ```c#
 public class MyLocator : ClickHouseAssemblyMigrationsLocator
@@ -108,8 +108,8 @@ public class MyLocator : ClickHouseAssemblyMigrationsLocator
 }
 ```
 
-### ClickHouseDirectoryMigrationsLocator
-Locates file-based migrations in a specified directory. Each `.sql` file must follow a naming convention like `0001_CreateTable.up.sql` or `0001_CreateTable.down.sql` by default. Underscores `_` are allowed in migration names. `Up`, `Down`, and `sql` suffixes are case-insensitive. Down migration is optional.
+### Directory migrations locator
+`ClickHouseDirectoryMigrationsLocator` locates file-based migrations in a specified directory. Each `.sql` file must follow a naming convention like `0001_CreateTable.up.sql` or `0001_CreateTable.down.sql` by default. Underscores `_` are allowed in migration names. `Up`, `Down`, and `sql` suffixes are case-insensitive. Down migration is optional.
 
 ```c#
 public class MyLocator : ClickHouseDirectoryMigrationsLocator
@@ -127,8 +127,8 @@ protected override IMigrationFileNameParser FileNameParser => new MyFileNamePars
 protected override ISqlStatementParser SqlStatementParser => new MySqlStatementParser();
 ```
 
-### AggregateClickHouseMigrationsLocator
-Combines results from multiple locators into a single collection.
+### Aggregate migrations locator
+`AggregateClickHouseMigrationsLocator` combines results from multiple locators into a single collection.
 
 ```c#
 public class MyLocator : AggregateClickHouseMigrationsLocator
@@ -143,8 +143,8 @@ public class MyLocator : AggregateClickHouseMigrationsLocator
 
 Useful when you need to combine both code-based and file-based migrations, or merge migrations from different modules.
 
-### ClickHouseNullMigrationsLocator
-A dummy locator that returns no migrations.
+### Null migrations locator
+`ClickHouseNullMigrationsLocator` is a dummy locator that returns no migrations.
 
 ```c#
 IClickHouseMigrationsLocator locator = new ClickHouseNullMigrationsLocator();
