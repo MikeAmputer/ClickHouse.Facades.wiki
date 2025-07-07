@@ -61,6 +61,21 @@ In addition to `WhenVersion`, the builder also provides convenience methods:
 > Even if no statements are executed due to version conditions, the migration is still considered applied and will be recorded in the `db_migrations_history` table.
 > This ensures deterministic tracking and prevents re-evaluation in future runs.
 
+## Adding SQL from files
+You can load SQL statements directly from a file using `AddSqlFileStatements` builder method. This is useful for managing large or pre-existing SQL scripts while maintaining compatibility with ClickHouse's requirement for single-statement queries.
+
+```c#
+migrationBuilder.AddSqlFileStatements("Scripts/create_tables.sql");
+```
+
+The SQL file will be read and split into individual statements using a default parser that separates statements by semicolons. Each statement will be executed separately in the order defined.
+
+If your SQL file uses a different format (e.g., statements separated by comments or custom delimiters), you can provide your own implementation of the `ISqlStatementParser` interface.
+
+```c#
+migrationBuilder.AddSqlFileStatements("Scripts/create_tables.sql", new MyCustomSqlParser());
+```
+
 ## Template
 There is a class template available for creating migrations. Check its [README](https://github.com/MikeAmputer/ClickHouse.Facades/tree/master/src/ClickHouse.Facades.Templates) for more details.
 
@@ -76,14 +91,62 @@ The order in which migrations are returned is not significant, as they will be s
 
 To utilize context-specific migrations, implement the `IClickHouseMigrationsLocator<TContext>` interface. This allows for the retrieval of migrations that are specific to a given context, enhancing flexibility and modularity.
 
-To simplify the collection of migrations from an assembly, you can use the `ClickHouseAssemblyMigrationsLocator` abstract class. This class provides a straightforward way to specify the target assembly from which migrations should be collected:
+## Prebuilt abstract locators
+Several abstract or utility classes are provided to simplify locator implementation in common scenarios:
+
+### ClickHouseAssemblyMigrationsLocator
+Locates migrations by scanning a given .NET assembly for non-abstract classes that inherit from `ClickHouseMigration`. Use this when your migrations are implemented as C# classes inside an assembly.
 
 ```c#
-public class ClickHouseMigrationsLocator : ClickHouseAssemblyMigrationsLocator
+public class MyLocator : ClickHouseAssemblyMigrationsLocator
 {
-	protected override Assembly TargetAssembly => typeof(ClickHouseMigrationsLocator).Assembly;
+	protected override Assembly TargetAssembly => typeof(MyLocator).Assembly;
 }
 ```
+
+### ClickHouseDirectoryMigrationsLocator
+Locates file-based migrations in a specified directory. Each `.sql` file must follow a naming convention like `0001_CreateTable.up.sql` or `0001_CreateTable.down.sql` by default. Underscores `_` are allowed in migration names. `Up`, `Down`, and `sql` suffixes are case-insensitive. Down migration is optional.
+
+```c#
+public class MyLocator : ClickHouseDirectoryMigrationsLocator
+{
+	protected override string DirectoryPath => "Migrations/Scripts";
+}
+```
+
+You can customize:
+- `FileNameParser`: how filenames are parsed into index, name, and direction
+- `SqlStatementParser`: how the file contents are split into statements
+
+```c#
+protected override IMigrationFileNameParser FileNameParser => new MyFileNameParser();
+protected override ISqlStatementParser SqlStatementParser => new MySqlStatementParser();
+```
+
+### AggregateClickHouseMigrationsLocator
+Combines results from multiple locators into a single collection.
+
+```c#
+public class MyLocator : AggregateClickHouseMigrationsLocator
+{
+	protected override IEnumerable<IClickHouseMigrationsLocator> Locators =>
+	[
+		new MyAssemblyLocator(),
+		new MyDirectoryLocator()
+	];
+}
+```
+
+Useful when you need to combine both code-based and file-based migrations, or merge migrations from different modules.
+
+### ClickHouseNullMigrationsLocator
+A dummy locator that returns no migrations.
+
+```c#
+IClickHouseMigrationsLocator locator = new ClickHouseNullMigrationsLocator();
+```
+
+Helpful for testing or when you want to disable migrations in a particular context.
 
 # Migration instructions
 
