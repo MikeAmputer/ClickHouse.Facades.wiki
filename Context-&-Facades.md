@@ -1,6 +1,7 @@
 # Context
 **Context** is used to configure and establish the database connection. It helps you to organize database operations more efficiently.
-> **Note**: Context implementation is always inherited from `ClickHouseContext`, so it will hereafter contract to context.
+> [!Note]
+> Context implementation is always inherited from `ClickHouseContext`, so it will hereafter contract to context.
 
 Here is an example of context:
 ```cs
@@ -363,7 +364,8 @@ protected override ClickHouseRetryPolicy DefaultRetryPolicy => new()
 - `TransientExceptionPredicate`: A predicate function that determines whether an exception is considered transient (temporary and likely to succeed if retried). Non-transient exceptions will not be retried, meaning any exception that does not satisfy the `TransientExceptionPredicate` will immediately terminate the retry process.
 - `ExceptionHandler`: An action that processes handled exceptions that trigger a retry attempt. Designed mostly for logging.
 
-> **Note:** If the retry process is terminated by exceeding the retry attempts limit or by encountering a non-transient exception, the exception will be rethrown.
+> [!Note]
+> If the retry process is terminated by exceeding the retry attempts limit or by encountering a non-transient exception, the exception will be rethrown.
 
 # Extensions
 
