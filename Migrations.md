@@ -76,6 +76,10 @@ If your SQL file uses a different format (e.g., statements separated by comments
 migrationBuilder.AddSqlFileStatements("Scripts/create_tables.sql", new MyCustomSqlParser());
 ```
 
+All parsed statements from the file will be treated the same as those added manually with `AddRawSqlStatement`, and are executed in the order they appear in the file.
+
+If you'd like to apply migrations without writing a C# class for each `.sql` file, consider using the [ClickHouseDirectoryMigrationsLocator](https://github.com/MikeAmputer/ClickHouse.Facades/wiki/Migrations#clickhousedirectorymigrationslocator).
+
 ## Template
 There is a class template available for creating migrations. Check its [README](https://github.com/MikeAmputer/ClickHouse.Facades/tree/master/src/ClickHouse.Facades.Templates) for more details.
 
