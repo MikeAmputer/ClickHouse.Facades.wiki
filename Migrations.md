@@ -159,6 +159,7 @@ Migration instructions is a type that implements `IClickHouseMigrationInstructio
 - **`GetConnectionString()`:** Returns the connection string for the ClickHouse database.
 - **`DatabaseName`:** Provides the name of the database used for the migrations table. If the database does not exist, it will be created with the `Atomic` engine. This property fetches the value of the 'database' parameter from the connection string provided by `GetConnectionString()` by default. Use this property if the table containing the applied migrations should not be stored in the same database (database is used since there is no schema concept in ClickHouse and there is no overhead on creating databases, so it might be considered as a namespace). It might be useful if you need to create the application database via a migration.
 - **`RollbackOnMigrationFail`:** Indicates whether migrations should be rolled back if a failure occurs during their execution. Since ClickHouse does not support DDL transactions, enabling this feature will trigger the `Down()` method for a failed migration. It is recommended to enable this feature only for idempotent migrations to ensure safe rollback operations. Default Value: `false`.
+- **`HttpClient`:** Optional `HttpClient` used to execute migration statements. If provided, it will not be disposed internally. It is recommended to use an instance created via `IHttpClientFactory` to avoid lifecycle and socket issues.
 
 # Configuring services
 
