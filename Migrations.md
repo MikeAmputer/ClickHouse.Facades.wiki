@@ -154,7 +154,7 @@ Helpful for testing or when you want to disable migrations in a particular conte
 
 # Migration instructions
 
-Migration instructions is a type that implements `IClickHouseMigrationInstructions`. It is resolved through dependency injection (DI), allowing it to reference other services, such as configs. The following methods and properties are exposed:
+Migration instructions is a type that implements `IClickHouseMigrationInstructions`. It is resolved through dependency injection (DI), allowing it to reference other services, such as configs. The following properties are exposed:
 
 - **`ConnectionString`:** Provides the connection string for the ClickHouse database.
 - **`DatabaseName`:** Provides the name of the database used for the migrations table. If the database does not exist, it will be created with the `Atomic` engine. This property fetches the value of the 'database' parameter from the connection string provided by `GetConnectionString()` by default. Use this property if the table containing the applied migrations should not be stored in the same database (database is used since there is no schema concept in ClickHouse and there is no overhead on creating databases, so it might be considered as a namespace). It might be useful if you need to create the application database via a migration.
