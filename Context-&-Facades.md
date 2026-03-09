@@ -13,6 +13,8 @@ public class ExampleContext : ClickHouseContext<ExampleContext>
 
 Use `GetFacadeAbstraction<TAbstraction>()` if you registered your facade with an abstraction. See [configuring services section](#configuring-services).
 
+Use `PingAsync()` if you need to check server connectivity (since `3.1.1`) - it returns `True` of connection is establishable, otherwise `False`.
+
 It is **ContextFactory** that creates contexts. See [configuring context factory section](#configuring-a-context-factory).
 
 There is the Facade concept mentioned in the example above. See [facade section](#facade).
@@ -46,8 +48,8 @@ To learn more about ClickHouse transactions, visit the [official documentation](
 Context provides several properties for retrieving connection information:
 
 - `Database`: The name of the current database.
-- `ServerVersion`: The version of the database server.
-- `ServerTimezone`: The timezone setting of the database server.
+- `ServerVersion`: The version of the database server (legacy in version `< 3.1.1`).
+- `ServerTimezone`: The timezone setting of the database server (legacy in version `< 3.1.1`).
 
 To change the database on which queries are executed, use the `ChangeDatabase(string databaseName)` context method. If the `AllowDatabaseChanges` context option is not enabled through the context factory, calling this method will throw an exception.
 
@@ -121,6 +123,11 @@ The `ClickHouseFacade` class provides a set of protected methods for executing d
 - **Description:** Executes a query, reads the corresponding data reader and provides an `IAsyncEnumerable` collection composed by row selector asynchronously.
 - **Overloads:** Can take query parameters object as a method parameter.
 
+### ExecuteRawResultAsync
+- **Returns:** `ClickHouseRawResult`
+- **Description:** Executes a query and returns raw `HttpResponseMessage` incapsulated in `ClickHouseRawResult` (useful for queries with `FORMAT CSV/JSON/Parquet/etc.`).
+- **Overloads:** Can take query parameters object as a method parameter.
+
 ### ExecuteDataTable
 - **Returns:** `DataTable`
 - **Description:** Executes a query and returns the result as a `DataTable`.
@@ -128,6 +135,11 @@ The `ClickHouseFacade` class provides a set of protected methods for executing d
 
 ### BulkInsertAsync
 - **Returns:** `Task<long>`
+- **Description:** Performs a bulk insert operation asynchronously.
+- **Overloads:** Data feed options: `IEnumerable<object[]>`, `IDataReader`, `DataTable`
+
+### InsertRawStreamAsync
+- **Returns:** `Task<HttpResponseMessage>`
 - **Description:** Performs a bulk insert operation asynchronously.
 - **Overloads:** Data feed options: `IEnumerable<object[]>`, `IDataReader`, `DataTable`
 
@@ -271,6 +283,7 @@ protected override void SetupContextOptions(ClickHouseContextOptionsBuilder<TCon
 {
 	optionsBuilder
 		.WithConnectionString(_connectionString)
+		.WithClientSettings(new ClickHouseClientSettings(_connectionString)) // Conflicts with connection string
 		.WithHttpClientFactory(_httpClientFactory, _httpClientName)
 		.WithHttpClient(_httpClient)
 		.AllowDatabaseChanges()
@@ -291,13 +304,14 @@ protected override void SetupContextOptions(ClickHouseContextOptionsBuilder<TCon
 
 | **Method**            | **Parameters**                                                       | **Description**                                                                                                                                                                                          |
 | :-------------------- | :------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| WithConnectionString  | `string` connectionString                                            | Sets the connection string built according to the [documentation](https://github.com/DarkWanderer/ClickHouse.Client/wiki/Connection-string) for establishing connection to the ClickHouse server.        |
-| WithHttpClientFactory | `IHttpClientFactory`  httpClientFactory <br> `string` httpClientName | Sets `IHttpClientFactory` for `ClickHouseContext`. Named `HttpClient` with the name passed to this method will be used to establish HTTP connection to the ClickHouse server.                            |
-| WithHttpClient        | `HttpClient` httpClient                                              | Sets `HttpClient` for establishing HTTP connection to the ClickHouse server.                                                                                                                             |
+| WithConnectionString  | `string` connectionString                                            | Sets the connection string built according to the [documentation](https://clickhouse.com/docs/integrations/csharp#connection-string-examples) (for legacy versions `< 3.0.0` follow [this link](https://github.com/DarkWanderer/ClickHouse.Client/wiki/Connection-string)) for establishing connection to the ClickHouse server. **Conflicts with client settings**. |
+| WithClientSettings    | `ClickHouseClientSettings` settings                                  | Sets the `ClickHouseClientSettings` for establishing connection to the ClickHouse server. Available since version `3.1.1`. **Conflicts with connection string**. See description in [official docs](https://clickhouse.com/docs/integrations/csharp#connection-settings). |
+| WithHttpClientFactory | `IHttpClientFactory`  httpClientFactory <br> `string` httpClientName | Sets `IHttpClientFactory` for `ClickHouseContext`. Named `HttpClient` with the name passed to this method will be used to establish HTTP connection to the ClickHouse server. Can override corresponding properties of `ClickHouseClientSettings`. |
+| WithHttpClient        | `HttpClient` httpClient                                              | Sets `HttpClient` for establishing HTTP connection to the ClickHouse server. Can override corresponding property of `ClickHouseClientSettings`. |
 | AllowDatabaseChanges  | -                                                                    | Allows calling of the `ChangeDatabase` method in `ClickHouseContext`. Othwerwise, the `ChangeDatabase` method will throw an exception.                                                                   |
-| ForceSessions         | -                                                                    | Extends connection string with `UseSession=true` and `SessionId=`{random GUID}. Read more about sessions [here](https://github.com/DarkWanderer/ClickHouse.Client/wiki/Connection-string#note-sessions). |
-| WithConnectionCustomSettings| `IDictionary<string, object>`        | Sets `ClickHouseConnection.CustomSettings` which will be passed as URL query string parameters |
-| SendParametersInBody  | -                                                                    | Sets SQL query parameters to be included in the POST request body, changing content type to `multipart/form-data`. |
+| ForceSessions         | -                                                                    | Ensures connection will create a session. Can override `UseSession` property of `ClickHouseClientSettings`. Read more about sessions [here](https://clickhouse.com/docs/integrations/csharp#session-management) or [here (legacy)](https://github.com/DarkWanderer/ClickHouse.Client/wiki/Connection-string#note-sessions). |
+| WithConnectionCustomSettings | `IDictionary<string, object>`        | Sets `ClickHouseConnection.CustomSettings` which will be passed as URL query string parameters. Can override `CustomSettings` property of `ClickHouseClientSettings`. |
+| SendParametersInBody  | -                                                                    | Sets SQL query parameters to be included in the POST request body, changing content type to `multipart/form-data`. Can override `UseFormDataParameters` property of `ClickHouseClientSettings`. |
 | WithCommandExecutionStrategy | `CommandExecutionStrategy.Default` or `CommandExecutionStrategy.Cancelable` | Cancelable strategy executes kill query on cancellation request. |
 | WithCommandExecutionListener | `IClickHouseCommandExecutionListener` | Sets the listener to process `ClickHouseCommand` after it is executed via `ExecuteNonQuery`, `ExecuteScalar`, or `ExecuteNonQuery`. Useful for `QueryStats` logging (implementation example [here](https://github.com/MikeAmputer/ClickHouse.Facades/blob/master/examples/Example.Simple/Logging/QueryLogger.cs)). |
 | SetupTransactions| `Action<TransactionBrokerOptionsBuilder>` | Setup transactional context behaviour. See available options below. **Transactions are possible only within a session and require a keeper.** |
